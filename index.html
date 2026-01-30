@@ -22,19 +22,19 @@
 <body class="flex flex-col min-h-screen items-center justify-center p-4">
 
     <div id="setup" class="text-center max-w-2xl">
-        <h1 class="text-5xl font-bold mb-4">Unlimited <span class="text-blue-500">HD</span> Removal</h1>
-        <p class="text-gray-400 mb-8 text-lg">No Servers. No Limits. Professional AI Quality.</p>
+        <h1 class="text-5xl font-bold mb-4 text-white">Unlimited <span class="text-blue-500">HD</span> Removal</h1>
+        <p class="text-gray-400 mb-8 text-lg">Netlify Edition - Studio Quality AI</p>
         <div onclick="document.getElementById('fileIn').click()" class="bg-gray-900 border-2 border-dashed border-gray-700 p-20 rounded-2xl hover:border-blue-500 cursor-pointer transition-all">
             <span class="text-6xl mb-4 block">+</span>
-            <p class="text-xl font-semibold">Upload High-Res Photo</p>
+            <p class="text-xl font-semibold">Upload Photo</p>
             <input type="file" id="fileIn" class="hidden" accept="image/*">
         </div>
     </div>
 
     <div id="loading" class="hidden text-center">
         <div class="animate-spin w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-6"></div>
-        <h2 class="text-2xl font-bold">AI Processing...</h2>
-        <p id="progress" class="text-blue-400 mt-2 font-mono">0%</p>
+        <h2 class="text-2xl font-bold">AI Loading...</h2>
+        <p id="progress" class="text-blue-400 mt-2 font-mono italic">Starting Processing...</p>
     </div>
 
     <div id="result" class="hidden w-full max-w-5xl">
@@ -49,8 +49,8 @@
             <input type="range" id="slider" min="0" max="100" value="50" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-40">
         </div>
         <div class="flex gap-4 mt-8 justify-center">
-            <button id="download" class="bg-blue-600 hover:bg-blue-700 px-12 py-4 rounded-xl font-bold text-xl transition-all transform hover:scale-105">Download HD Image</button>
-            <button onclick="location.reload()" class="bg-gray-800 px-8 py-4 rounded-xl font-bold">Try Another</button>
+            <button id="download" class="bg-blue-600 hover:bg-blue-700 px-12 py-4 rounded-xl font-bold text-xl">Download HD PNG</button>
+            <button onclick="location.reload()" class="bg-gray-800 px-8 py-4 rounded-xl font-bold">Next Image</button>
         </div>
     </div>
 
@@ -62,13 +62,21 @@
             const file = e.target.files[0];
             if(!file) return;
 
+            // Check if library is loaded properly
+            if (typeof imglyBackgroundRemoval === 'undefined') {
+                alert("Library is still loading, please wait 5 seconds and try again.");
+                return;
+            }
+
             document.getElementById('setup').classList.add('hidden');
             document.getElementById('loading').classList.remove('hidden');
 
             try {
                 const blob = await imglyBackgroundRemoval.removeBackground(file, {
-                    model: 'medium', // Best Quality
-                    progress: (f, s) => { document.getElementById('progress').innerText = `${s} ${Math.round(f*100)}%`; }
+                    model: 'medium',
+                    progress: (f, s) => { 
+                        document.getElementById('progress').innerText = `${s} ${Math.round(f*100)}%`; 
+                    }
                 });
 
                 outUrl = URL.createObjectURL(blob);
@@ -77,8 +85,8 @@
                 document.getElementById('loading').classList.add('hidden');
                 document.getElementById('result').classList.remove('hidden');
             } catch (err) {
-                alert("Error: " + err);
-                location.reload();
+                console.error(err);
+                alert("Error: AI could not start. Please check Netlify headers.");
             }
         };
 
@@ -90,7 +98,7 @@
 
         document.getElementById('download').onclick = () => {
             const a = document.createElement('a');
-            a.href = outUrl; a.download = 'editinghouse_hd.png'; a.click();
+            a.href = outUrl; a.download = 'editinghouse_no_bg.png'; a.click();
         };
     </script>
 </body>
